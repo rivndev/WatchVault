@@ -5,25 +5,24 @@ import { useSettings } from "@/src/contexts/UtilsProvider";
 import { LocalDB } from "@/src/db/DatabaseProvider";
 import { tvEpisodesInDB, tvInDB, tvSeasonsInDB, tvToGenres } from "@/src/db/schema";
 import { tmdbClient } from "@/src/utils/apiClient";
-import { Ionicons } from "@expo/vector-icons";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { parseResponse } from "hono/client";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import TvEpisodeItem from "./components/TvEpisodeItem";
+import Header from "./components/TvHeader";
 
 export default function TvSeasonScreen() {
   const { id: idStr, showID, seasonNumber } = useLocalSearchParams();
   const id = Number(idStr);
   const { settings } = useSettings();
   const { colors } = settings.theme;
-  const [isWatched, setIsWatched] = useState(false);
   const watchedDrawerRef = useRef<BottomSheetModal>(null);
   const episodeDetailsRef = useRef<BottomSheetModal>(null);
   const [currentEpisode, setCurrentEpisode] = useState();
@@ -155,25 +154,7 @@ export default function TvSeasonScreen() {
       />
 
       <View style={styles.wrapper}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={24} color={colors.textHeading} />
-          </Pressable>
-          <Text style={[styles.seasonTitle, { color: colors.textHeading }]}>{seasonData.name}</Text>
-          <Text style={[styles.episodeProgress, { color: colors.textSecondary }]}>
-            {localSeasonData?.watched_episodes || 0}/{seasonData.episode_count} ({seasonData.episode_count - (localSeasonData?.watched_episodes || 0)}{" "}
-            left)
-          </Text>
-          <Pressable
-            role="checkbox"
-            aria-checked={isWatched}
-            style={[styles.checkbox, isWatched ? { backgroundColor: colors.primary } : { borderColor: colors.textSecondary }]}
-            onPress={() => setIsWatched((prevIsWatched) => !prevIsWatched)}
-          >
-            {isWatched && <Ionicons name="checkmark" size={20} color="white" />}
-          </Pressable>
-        </View>
-
+        <Header seasonData={seasonData} />
         <View style={styles.listContainer}>
           <FlashList
             contentContainerStyle={{ paddingBottom: 200 }}
@@ -190,20 +171,6 @@ export default function TvSeasonScreen() {
 const styles = StyleSheet.create({
   wrapper: {
     paddingHorizontal: 10,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 20,
-  },
-  seasonTitle: {
-    fontSize: 18,
-    fontWeight: "500",
-    marginLeft: 15,
-  },
-  episodeProgress: {
-    fontSize: 12,
-    marginLeft: "auto",
   },
   listContainer: {
     height: "100%",
@@ -231,13 +198,5 @@ const styles = StyleSheet.create({
   },
   voteAverage: {
     fontSize: 12,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 4,
-    borderWidth: 1,
-    backgroundColor: "transparent",
-    marginLeft: 5,
   },
 });
