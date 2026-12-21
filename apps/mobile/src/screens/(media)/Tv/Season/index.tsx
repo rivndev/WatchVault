@@ -24,11 +24,13 @@ export default function TvSeasonScreen() {
 
   // TODO: https://github.com/drizzle-team/drizzle-orm/issues/2660
   const { updatedAt: episodesUpdatedAt } = useLiveQuery(LocalDB.query.tvEpisodesInDB.findFirst());
-  const localSeasonData = useLiveQuery(seasonDataQuery(seasonId), [episodesUpdatedAt]).data;
+  const { data: localSeasonData, updatedAt: localSeasonUpdatedAt } = useLiveQuery(seasonDataQuery(seasonId), [episodesUpdatedAt]);
 
   const { data: apiData } = useQuery({
     queryKey: ["apiSeasonData", showID, seasonNumber],
     queryFn: () => apiSeasonDataQuery(showID, seasonNumber, settings.locale),
+    // Only fetch from API if we don't have local data
+    enabled: !!localSeasonUpdatedAt && !localSeasonData,
   });
 
   const seasonData = localSeasonData || apiData;

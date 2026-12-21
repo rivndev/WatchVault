@@ -51,6 +51,7 @@ export const TvToLocalDB = v.object({
   genres: v.array(
     v.object({
       id: v.number(),
+      name: v.string(),
     }),
   ),
   seasons: v.array(

@@ -3,8 +3,9 @@ import { useSettings } from "@/src/contexts/UtilsProvider";
 import { useQuery } from "@tanstack/react-query";
 import { parseResponse } from "hono/client";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
+import { syncCatalog } from "../utils/catalogSync";
 import { tmdbClient } from "../utils/apiClient";
 
 export default function SettingsScreen() {
@@ -13,6 +14,22 @@ export default function SettingsScreen() {
   const [selectedRegion, setSelectedRegion] = useState(settings.region);
   const themes = ThemeList();
   const [selectedTheme, setSelectedTheme] = useState(settings.theme_name);
+  const [syncStatus, setSyncStatus] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const handleSync = async () => {
+    setIsSyncing(true);
+    setSyncStatus("Syncing catalog...");
+
+    try {
+      const result = await syncCatalog(settings.locale);
+      setSyncStatus(`Catalog is up to date. Refreshed ${result.updated}; unavailable items kept locally: ${result.unavailable}.`);
+    } catch (error) {
+      setSyncStatus(`Catalog sync failed: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   const { data: regions } = useQuery({
     queryKey: ["regions"],
@@ -32,6 +49,18 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.container}>
+      <View>
+        <Text style={[styles.label, { color: colors.primary }]}>Catalog sync</Text>
+        <Pressable
+          accessibilityRole="button"
+          disabled={isSyncing}
+          onPress={() => void handleSync()}
+          style={[styles.syncButton, { backgroundColor: colors.primary, opacity: isSyncing ? 0.6 : 1 }]}
+        >
+          <Text style={[styles.syncButtonText, { color: colors.background }]}>{isSyncing ? "Syncing..." : "Sync now"}</Text>
+        </Pressable>
+        {syncStatus ? <Text style={[styles.helperText, { color: colors.textSecondary }]}>{syncStatus}</Text> : null}
+      </View>
       <View>
         <Text style={[styles.label, { color: colors.primary }]}>Region</Text>
         <Dropdown
@@ -122,5 +151,14 @@ const styles = StyleSheet.create({
   helperText: {
     fontSize: 12,
     marginTop: 10,
+  },
+  syncButton: {
+    alignItems: "center",
+    borderRadius: 6,
+    marginTop: 8,
+    paddingVertical: 10,
+  },
+  syncButtonText: {
+    fontWeight: "600",
   },
 });

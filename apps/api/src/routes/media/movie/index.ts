@@ -12,6 +12,8 @@ const routes = app.get("/:id", sValidator("param", MovieParam), sValidator("quer
   const { language = "en-US", region = "US" } = c.req.valid("query") || {};
 
   const response = await fetchTMDB(`movie/${id}?language=${language}&append_to_response=credits,recommendations,watch/providers`, c.env.TMDB_API_KEY);
+  if (response.status === 404) return c.json({ error: "Movie not found" }, 404);
+  if (!response.ok) return c.json({ error: "TMDB movie request failed" }, 502);
   const responseData = await response.json();
   const parsed = v.safeParse(Movie, responseData);
 

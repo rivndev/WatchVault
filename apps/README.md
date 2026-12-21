@@ -27,8 +27,8 @@ flowchart LR
 ```
 
 - Mobile JSON requests use `hc<AppType>` from Hono. The client imports `AppType` directly from `apps/api/src/main.ts`; this compile-time coupling means API route changes should be checked against mobile call sites.
-- The Worker obtains TMDB authorization from the `TMDB_API_KEY` binding and handles catalog endpoints such as search, discovery, genres, movie/TV/person details, and TV episode data. The mobile app passes locale and region from local settings where supported.
-- Watchlist entries, watched dates, settings, and stats are local to the device. The Worker does not receive this user state. It has a separate `POST /sync` endpoint that looks up changed TMDB IDs through D1; the current mobile source does not call it.
+- The Worker obtains TMDB authorization from the `TMDB_API_KEY` binding and handles catalog endpoints such as search, discovery, genres, movie/TV/person details, and TV episode data. A scheduled Worker job indexes TMDB movie/TV changes in D1; the mobile client uses `POST /sync` to refresh locally tracked catalog rows. The mobile app passes locale and region from local settings where supported.
+- Watchlist entries, watched dates, settings, and stats are local to the device. `POST /sync` receives only catalog IDs and per-type checkpoints; it does not synchronize personal watchlists or watched history between devices.
 - Artwork URLs are built in the mobile app and requested directly from TMDB's image CDN, rather than through the Worker.
 
 ## Cross-app change guide
@@ -37,5 +37,5 @@ flowchart LR
 - **TMDB credentials:** Keep `TMDB_API_KEY` in the Worker secret configuration. Never move it into Expo's `EXPO_PUBLIC_*` environment or commit secret values.
 - **Mobile API base URL:** Set `EXPO_PUBLIC_TMDB_API_URL` in the Expo environment to the Worker origin. It is public configuration, not an API key.
 - **Local tracking model:** Changes to watchlist behavior belong in the mobile Drizzle schema and migration history under `apps/mobile/`; they do not imply server-side persistence or account sync.
-- **D1 sync behavior:** The API sync route depends on `media_changes` fields (`media_type`, `updated_at`, `tmdb_id`). No schema/migration for that table is present in `apps/api`; verify the deployed D1 database before changing the query.
+- **D1 sync behavior:** Apply the migration under `apps/api/migrations/` to the bound D1 database before deploying the scheduled change collector or sync endpoint.
 - **Releases:** The checked-in GitHub workflow builds the mobile Android preview APK on version-bump commits. API deployment is configured as an `apps/api` package script (`npm run deploy`) and has no corresponding workflow in the repository.

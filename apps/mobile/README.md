@@ -40,9 +40,12 @@ The root layout (`src/screens/_layout.tsx`) initializes the local database, sett
 | `movies`, `movies_genres`, `movie_to_genre` | Saved movie details, localized genres, and the movie/genre join. `watched_date` records the watched state/date. |
 | `tv`, `tv_genres`, `tv_to_genres` | Saved TV show details and its genres. |
 | `tv_seasons`, `tv_episodes` | Saved seasons and episodes; episode `watched_date` records viewing progress. |
+| `media_sync_state` | Per-device movie and TV catalog checkpoints; it contains no watchlist or watched-history data. |
 | `tv_show_status_view` | Aggregates episode counts, watched counts, total runtime, and planned/watching/watched status. |
 
 The local database is the source of truth for personal watchlist and watched-date state; it is not uploaded to the Worker. Catalog details are fetched as needed and merged with saved local records on detail screens. TV shows can be expanded into their seasons and episodes through the API's `to-local-db` route before local tracking.
+
+Catalog sync runs when the app launches or returns to the foreground and can also be started from Settings. It refreshes only locally saved movie and TV catalog records, commits independent per-type checkpoints after successful refreshes, and preserves movie and episode watched dates. It is not account or cross-device watchlist synchronization.
 
 `UtilsProvider` reads settings from SQLite, initializes device locale/region defaults, and fetches localized movie/TV genres when needed. Theme and media type are shared through React context. TanStack Query caches remote responses; Drizzle live queries observe local state. Movie/TV posters and backdrops use the TMDB image CDN through `src/utils/images.ts`.
 
@@ -58,7 +61,7 @@ hc<AppType>(process.env.EXPO_PUBLIC_TMDB_API_URL!)
 
 Set `EXPO_PUBLIC_TMDB_API_URL` to the base URL of the Worker (for example, `http://localhost:8787` when the app can reach a local Wrangler instance). Expo public variables are bundled into the app; this value must only be the API URL, never a TMDB credential. The mobile app does not call TMDB's catalog JSON API directly. It does call the TMDB image CDN for artwork.
 
-The Worker currently exposes `POST /sync`, but there is no call to that route in the mobile source. Do not assume personal watchlist synchronization is implemented.
+The mobile sync service uses the Worker's `POST /sync` endpoint to find changed catalog IDs, then refreshes catalog data through existing movie and TV routes. It does not send watched dates or personal history.
 
 ## Development, testing, and builds
 

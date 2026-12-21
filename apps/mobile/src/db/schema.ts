@@ -8,6 +8,11 @@ export const settingsInDB = sqliteTable("settings", {
   theme_name: text().notNull(),
 });
 
+export const mediaSyncStateInDB = sqliteTable("media_sync_state", {
+  media_type: text().primaryKey(),
+  checkpoint: int(),
+});
+
 export const moviesInDB = sqliteTable("movies", {
   id: int().primaryKey(),
   title: text().notNull(),

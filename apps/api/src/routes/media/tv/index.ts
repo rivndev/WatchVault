@@ -18,6 +18,8 @@ const routes = app
       `tv/${id}?language=${language}&append_to_response=recommendations,watch/providers,aggregate_credits`,
       c.env.TMDB_API_KEY,
     );
+    if (response.status === 404) return c.json({ error: "TV show not found" }, 404);
+    if (!response.ok) return c.json({ error: "TMDB TV request failed" }, 502);
     const responseData = await response.json();
     const parsed = v.safeParse(TVDetails, responseData);
 
@@ -34,6 +36,8 @@ const routes = app
     const { language = "en-US" } = c.req.valid("query") || {};
 
     const response = await fetchTMDB(`tv/${id}?language=${language}`, c.env.TMDB_API_KEY);
+    if (response.status === 404) return c.json({ error: "TV show not found" }, 404);
+    if (!response.ok) return c.json({ error: "TMDB TV request failed" }, 502);
     const responseData = await response.json();
     const parsedTvDetails = v.safeParse(TvToLocalDB, responseData);
 

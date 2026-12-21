@@ -41,14 +41,25 @@ All paths below are relative to the Worker origin. Unless noted, language defaul
 | `GET /tv/:id/total-runtime` | Total runtime calculated from episode runtimes across the show's seasons. |
 | `GET /tv/:id/season/:seasonNumber?language=...` | Season details and episodes, with an `episode_count` added to the response. |
 | `GET /tv/:id/season/:seasonNumber/episode/:episodeNumber?language=...` | Episode details used by the mobile UI. |
-| `POST /sync` | Checks for changes to client-supplied movie and TV IDs using the D1 change table. JSON body: `{"updated_at": 0, "movies": [1], "tv": [2]}`. The response contains `movies` and `tv` arrays of matching `tmdb_id` records. |
+| `POST /sync` | Checks client-supplied movie and TV IDs against the D1 change index. Each media object has `checkpoint`, `through`, and up to 500 `ids`. The response gives `changedIds`, the completed coverage `checkpoint`, and `fullRefresh` for each media type. |
+
+Example request:
+
+```json
+{
+  "movies": { "checkpoint": null, "through": null, "ids": [1] },
+  "tv": { "checkpoint": 1766275199999, "through": null, "ids": [2] }
+}
+```
+
+Clients page large ID sets in batches, pass the first response's checkpoint as `through` for subsequent batches, and persist the checkpoint only after all corresponding local refreshes succeed.
 
 `sortBy=popularity` maps to TMDB popularity ordering; `sortBy=rating` orders by vote average with a minimum vote count. The TV enrichment routes exist to make the data needed by the mobile app's local TV tables available without exposing the TMDB credential to the app.
 
 ## Data, credentials, and errors
 
 - `TMDB_API_KEY` is a Cloudflare Worker secret binding. Set it for deployed environments with `npx wrangler secret put TMDB_API_KEY`; for local Wrangler development, use an ignored `.dev.vars` file. Never put its value in source, Expo configuration, or these docs. The API `.gitignore` excludes `.env`, `.env.production`, and `.dev.vars`.
-- `TMDB_SYNC_DB` is the D1 binding in `wrangler.jsonc`. The sync handler expects a `media_changes` table with `media_type`, `updated_at`, and `tmdb_id` columns. No D1 schema or migration file is defined in this API folder, so check the deployed database separately before changing that query.
+- `TMDB_SYNC_DB` is the D1 binding in `wrangler.jsonc`. Apply `migrations/0001_media_changes.sql` before deploying the Worker. The scheduled collector fetches movie and TV changed-ID feeds in windows of no more than 14 days, follows every page, and advances each type's coverage checkpoint only after its data is stored. Feed dates describe coverage, not exact per-record update times; entries older than 90 days are removed and clients behind retained history receive `fullRefresh`.
 - The mobile app supplies its public API base URL as `EXPO_PUBLIC_TMDB_API_URL`; that URL is not a TMDB credential.
 - `fetchTMDB` forwards TMDB's response body, status, and headers. A network exception becomes a 500 JSON error. Route response-validation failures also return 500, and error response shapes are not globally normalized.
 - `src/main.ts` does not register authentication middleware. Do not treat this API as a user-data service.
@@ -75,5 +86,13 @@ Deploy the Worker with:
 ```sh
 npm run deploy
 ```
+
+Apply the D1 migration to the target database before deploying:
+
+```sh
+npx wrangler d1 migrations apply watchvault-tmdb-sync --remote
+```
+
+The daily change collector is configured in `wrangler.jsonc`; it can also be exercised locally through Wrangler's scheduled-event support.
 
 The package scripts are defined in `package.json`; the Worker entry point and D1 binding are defined in `wrangler.jsonc`. There is currently no API test script or API deployment workflow in the repository.
