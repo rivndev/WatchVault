@@ -1,7 +1,7 @@
 {
   "name": "watchvault",
   "main": "expo-router/entry",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "scripts": {
     "start": "expo start",
     "update": "npm run update:all && npm run update:expo || npm run update:expo",
