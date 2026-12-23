@@ -43,12 +43,8 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
 
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: latest
-          cache: npm
-          cache-dependency-path: apps/api/package-lock.json
+      - name: Setup Volta (Node.js version manager)
+        uses: volta-cli/action@v5
 
       - name: Install API dependencies
         run: npm ci
@@ -73,15 +69,11 @@ jobs:
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
 
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: latest
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
+      - name: Setup Volta (Node.js version manager)
+        uses: volta-cli/action@v5
 
       - name: Setup EAS
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
