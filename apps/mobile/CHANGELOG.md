@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/rivndev/WatchVault/compare/v0.2.2...v0.2.3) (2026-12-23)
+
+
+### 🐛 Fixes
+
+* add missing app version in the settings ([1dc0731](https://github.com/rivndev/WatchVault/commit/1dc0731ed8758f4e930492791abbb62138b66aed))
+
 ## [0.2.2](https://github.com/rivndev/WatchVault/compare/v0.2.1...v0.2.2) (2026-12-23)
 
 
