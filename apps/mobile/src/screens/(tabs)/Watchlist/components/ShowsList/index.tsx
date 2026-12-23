@@ -3,7 +3,6 @@ import WatchedDrawer from "@/src/components/Modals/WatchedDrawer";
 import SlidingScreen from "@/src/components/SlidingScreen";
 import { useSettings } from "@/src/contexts/UtilsProvider";
 import { LocalDB } from "@/src/db/DatabaseProvider";
-import { nextEpisodesQuery } from "@/src/db/dbQueries";
 import { tvEpisodesInDB, tvShowStatusView } from "@/src/db/schema";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
@@ -15,6 +14,7 @@ import MarkAsWatchedButton from "../MarkAsWatchedButton";
 import WatchlistItem from "../WatchlistItem";
 import TvNextEpisode from "./TvNextEpisode";
 import TvProgress from "./TvProgress";
+import { firstUnwatchedQuery } from "./dbQueries";
 
 const TABS = ["Watching", "Planned", "Watched"];
 
@@ -23,7 +23,7 @@ export default function ShowsList() {
   const watchedDrawerRef = useRef<BottomSheetModal>(null);
   const episodeDrawerRef = useRef<BottomSheetModal>(null);
 
-  const nextEpisodes = useLiveQuery(nextEpisodesQuery).data;
+  const nextEpisodes = useLiveQuery(firstUnwatchedQuery).data;
   const showsData = useLiveQuery(LocalDB.select().from(tvShowStatusView), [nextEpisodes]).data;
 
   const [focusedShowId, setFocusedShowId] = useState<number | undefined>();

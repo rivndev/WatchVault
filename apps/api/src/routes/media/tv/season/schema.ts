@@ -17,6 +17,7 @@ export const TvSeason = v.object({
       name: v.string(),
       episode_number: v.number(),
       vote_average: v.number(),
+      air_date: v.string(),
     }),
   ),
 });

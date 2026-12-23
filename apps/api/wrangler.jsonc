@@ -3,6 +3,15 @@
   "name": "watchvault-api",
   "main": "src/main.ts",
   "compatibility_date": "2025-10-26",
+  "observability": {
+    "logs": {
+      "enabled": false,
+      "invocation_logs": true,
+    },
+    "traces": {
+      "enabled": false,
+    },
+  },
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],
@@ -21,18 +30,18 @@
   //     "bucket_name": "my-bucket"
   //   }
   // ],
-  // "d1_databases": [
-  //   {
-  //     "binding": "MY_DB",
-  //     "database_name": "my-database",
-  //     "database_id": ""
-  //   }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "TMDB_SYNC_DB",
+      "database_name": "watchvault-tmdb-sync",
+      "database_id": "8e311a56-bda7-4b52-a995-59b337705e2b",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "triggers": {
+    "crons": ["0 6 * * *"],
+  },
   // "ai": {
   //   "binding": "AI"
   // },
-  // "observability": {
-  //   "enabled": true,
-  //   "head_sampling_rate": 1
-  // }
 }

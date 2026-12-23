@@ -18,6 +18,8 @@ const routes = app
       `tv/${id}?language=${language}&append_to_response=recommendations,watch/providers,aggregate_credits`,
       c.env.TMDB_API_KEY,
     );
+    if (response.status === 404) return c.json({ error: "TV show not found" }, 404);
+    if (!response.ok) return c.json({ error: "TMDB TV request failed" }, 502);
     const responseData = await response.json();
     const parsed = v.safeParse(TVDetails, responseData);
 
@@ -34,6 +36,8 @@ const routes = app
     const { language = "en-US" } = c.req.valid("query") || {};
 
     const response = await fetchTMDB(`tv/${id}?language=${language}`, c.env.TMDB_API_KEY);
+    if (response.status === 404) return c.json({ error: "TV show not found" }, 404);
+    if (!response.ok) return c.json({ error: "TMDB TV request failed" }, 502);
     const responseData = await response.json();
     const parsedTvDetails = v.safeParse(TvToLocalDB, responseData);
 
@@ -46,20 +50,16 @@ const routes = app
     const mergedData = {};
 
     for (const chunk of seasonKeysChunks) {
-      const data = await fetchTMDB(`tv/${id}?language=${language}&append_to_response=${chunk.join(",")}`, c.env.TMDB_API_KEY);
+      const response = await fetchTMDB(`tv/${id}?language=${language}&append_to_response=${chunk.join(",")}`, c.env.TMDB_API_KEY);
+      const data = await response.json();
       Object.assign(mergedData, data);
     }
 
     const parsedTVSeasons = v.parse(TvSeasons, mergedData);
 
-    const seasonsWithEp = parsedTVSeasons.seasons.map((season) => ({
-      ...season,
-      episodes: parsedTVSeasons[`season/${season.season_number}`].episodes,
-    }));
-
     const completeTvInfo = {
       ...parsedTvDetails.output,
-      seasons: seasonsWithEp,
+      ...parsedTVSeasons,
     };
 
     return c.json(completeTvInfo, 200);
