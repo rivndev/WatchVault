@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/rivndev/WatchVault/compare/v0.2.3...v0.2.4) (2026-12-23)
+
+
+### 🐛 Fixes
+
+* migrate to Volta for Node.js version management ([4da4e29](https://github.com/rivndev/WatchVault/commit/4da4e290cda976f0e4a71dbfae5e41e03b543ce5))
+
 ## [0.2.3](https://github.com/rivndev/WatchVault/compare/v0.2.2...v0.2.3) (2026-12-23)
 
 
