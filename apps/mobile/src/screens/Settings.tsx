@@ -1,12 +1,13 @@
 import { ChooseTheme, ThemeList } from "@/src/constants/themes";
 import { useSettings } from "@/src/contexts/UtilsProvider";
 import { useQuery } from "@tanstack/react-query";
+import { applicationName, nativeApplicationVersion } from "expo-application";
 import { parseResponse } from "hono/client";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
-import { syncCatalog } from "../utils/catalogSync";
 import { tmdbClient } from "../utils/apiClient";
+import { syncCatalog } from "../utils/catalogSync";
 
 export default function SettingsScreen() {
   const { settings, updateSettings } = useSettings();
@@ -118,6 +119,12 @@ export default function SettingsScreen() {
             setSelectedTheme(item.value);
           }}
         />
+      </View>
+
+      <View style={{ alignItems: "center", marginTop: 30 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+          {applicationName} v{nativeApplicationVersion}
+        </Text>
       </View>
     </View>
   );
