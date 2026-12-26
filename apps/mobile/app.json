@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.rivndev.watchvault"
@@ -17,7 +16,6 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#2A2845"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.rivndev.watchvault"
     },
     "web": {
@@ -42,10 +40,13 @@
           "imageWidth": 200
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "reactCompiler": true
     },
     "extra": {
       "router": {},
