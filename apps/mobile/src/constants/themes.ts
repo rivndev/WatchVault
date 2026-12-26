@@ -1,5 +1,6 @@
-import { type Theme } from "@react-navigation/native";
-import { fonts } from "@react-navigation/native/src/theming/fonts";
+import { DefaultTheme, type Theme } from "expo-router";
+
+const fonts = DefaultTheme.fonts;
 
 // Extends the default theme for native elements
 export interface ThemeType extends Theme {

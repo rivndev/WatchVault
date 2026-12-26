@@ -1,7 +1,7 @@
 import { useSettings } from "@/src/contexts/UtilsProvider";
 import Header from "@/src/screens/(tabs)/_layout/components/Header";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import type { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs";
+import type { BottomTabBarButtonProps } from "expo-router/js-tabs";
 import { Tabs } from "expo-router";
 import { createContext, useState } from "react";
 import { StyleSheet, TouchableOpacity } from "react-native";
