@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.5](https://github.com/rivndev/WatchVault/compare/v0.2.4...v0.2.5) (2026-12-26)
+
+
+### ✨ Features
+
+* upgarde to newest SDK (58) ([f843569](https://github.com/rivndev/WatchVault/commit/f8435690812bd2914c2980d46c66ead3d9827eef))
+
+
+### 🧹 Chores
+
+* update dependencies to newest for 54 SDK ([9255df8](https://github.com/rivndev/WatchVault/commit/9255df8b37df003865071ee45cae0c3231fd8919))
+
 ## [0.2.4](https://github.com/rivndev/WatchVault/compare/v0.2.3...v0.2.4) (2026-12-23)
 
 
